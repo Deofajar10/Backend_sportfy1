@@ -1,0 +1,58 @@
+// prisma/schema.prisma
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// --- TABEL USER (PENGGUNA) ---
+model User {
+  id           Int       @id @default(autoincrement())
+  fullName     String
+  email        String    @unique
+  phone        String    @unique
+  password     String
+  bookings     Booking[]
+  createdAt    DateTime  @default(now())
+}
+
+// --- TABEL COURT (LAPANGAN) ---
+model Court {
+  id           String    @id // ID unik string, misal: "futsal-sintetis-1"
+  name         String
+  sport        String    // "Futsal", "Badminton", dll
+  pricePerHour Decimal
+  imageUrl     String?
+  facilities   String    // Kita simpan fasilitas sebagai string dipisah koma dulu biar mudah
+  bookings     Booking[]
+}
+
+// --- TABEL BOOKING (PEMESANAN) ---
+model Booking {
+  id            Int      @id @default(autoincrement())
+  bookingCode   String   @unique // Kode booking, misal: "FSL-A2810"
+
+  // Relasi ke User
+  userId        Int
+  user          User     @relation(fields: [userId], references: [id])
+
+  // Relasi ke Court
+  courtId       String
+  court         Court    @relation(fields: [courtId], references: [id])
+
+  date          DateTime @db.Date
+  timeSlot      String   // Format: "19:00 - 20:00"
+  totalPrice    Decimal
+  status        String   @default("Menunggu Pembayaran")
+
+  // Info tambahan dari form UI (Laga Terbuka)
+  teamName      String?
+  findOpponent  Boolean  @default(false)
+  findPlayers   Boolean  @default(false)
+
+  createdAt     DateTime @default(now())
+}
